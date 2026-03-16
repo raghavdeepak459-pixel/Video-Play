@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="hi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VideoPlay — Bina Ads</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [data-theme="dark"] {
+      --bg: #0a0a0a; --surface: #141414; --surface2: #1e1e1e; --surface3: #252525;
+      --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.14);
+      --text: #f0f0f0; --muted: #888; --muted2: #444;
+      --red: #e03434; --red-dark: #b82a2a; --green: #22c55e;
+    }
+    [data-theme="light"] {
+      --bg: #f4f4f4; --surface: #ffffff; --surface2: #efefef; --surface3: #e5e5e5;
+      --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);
+      --text: #111; --muted: #666; --muted2: #bbb;
+      --red: #cc2222; --red-dark: #aa1a1a; --green: #16a34a;
+    }
+    html,body { min-height:100vh; background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; font-size:15px; }
+    nav {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 28px; border-bottom:1px solid var(--border);
+      position:sticky; top:0; z-index:100; background:var(--bg);
+    }
+    .logo { display:flex; align-items:center; gap:10px; font-family:'Syne',sans-serif; font-weight:800; font-size:20px; color:var(--text); text-decoration:none; }
+    .logo-icon { width:32px; height:32px; border-radius:8px; background:var(--red); display:flex; align-items:center; justify-content:center; }
+    .logo-icon svg { width:14px; height:14px; fill:white; }
+    .logo em { color:var(--red); font-style:normal; }
+    .nav-r { display:flex; align-items:center; gap:8px; }
+    .badge { font-size:11px; background:rgba(224,52,52,0.12); color:var(--red); border:1px solid rgba(224,52,52,0.25); padding:3px 10px; border-radius:20px; }
+    .theme-btn { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:6px 12px; cursor:pointer; color:var(--muted); font-size:13px; font-family:'DM Sans',sans-serif; transition:all 0.2s; }
+    .theme-btn:hover { color:var(--text); }
+    .tabs { display:flex; gap:2px; padding:14px 28px 0; border-bottom:1px solid var(--border); }
+    .tab { padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer; border-radius:8px 8px 0 0; color:var(--muted); border:1px solid transparent; border-bottom:none; background:none; font-family:'DM Sans',sans-serif; transition:all 0.15s; }
+    .tab:hover { color:var(--text); }
+    .tab.active { color:var(--text); background:var(--surface); border-color:var(--border); margin-bottom:-1px; }
+    .main { max-width:940px; margin:0 auto; padding:22px 22px 60px; }
+    .card { background:var(--surface); border:1px solid var(--border2); border-radius:14px; padding:16px; margin-bottom:14px; }
+    .row { display:flex; gap:8px; }
+    .url-input { flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:11px 15px; font-size:14px; color:var(--text); font-family:'DM Sans',sans-serif; outline:none; transition:border-color 0.2s; }
+    .url-input::placeholder { color:var(--muted2); }
+    .url-input:focus { border-color:var(--red); }
+    .btn-red { background:var(--red); color:white; border:none; border-radius:10px; padding:11px 18px; font-size:14px; font-weight:500; font-family:'DM Sans',sans-serif; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.2s; white-space:nowrap; }
+    .btn-red:hover { background:var(--red-dark); }
+    .btn-red:active { transform:scale(0.97); }
+    .btn-red svg { width:13px; height:13px; fill:white; }
+    .btn-ghost { background:transparent; color:var(--muted); border:1px solid var(--border2); border-radius:10px; padding:11px 14px; font-size:13px; font-weight:500; font-family:'DM Sans',sans-serif; cursor:pointer; transition:all 0.2s; white-space:nowrap; }
+    .btn-ghost:hover { color:var(--text); border-color:var(--border); }
+    .mode-row { display:flex; gap:6px; margin-bottom:12px; }
+    .mode-btn { padding:5px 14px; font-size:12px; border-radius:20px; cursor:pointer; border:1px solid var(--border); background:transparent; color:var(--muted); font-family:'DM Sans',sans-serif; transition:all 0.15s; }
+    .mode-btn.active { background:var(--red); color:white; border-color:var(--red); }
+    #searchResults { display:none; flex-direction:column; gap:6px; margin-top:10px; max-height:200px; overflow-y:auto; }
+    .sr-item { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; cursor:pointer; background:var(--surface2); border:1px solid transparent; transition:all 0.15s; }
+    .sr-item:hover { border-color:var(--red); }
+    .sr-item img { width:80px; height:45px; object-fit:cover; border-radius:4px; flex-shrink:0; }
+    .sr-title { font-size:13px; color:var(--text); line-height:1.4; }
+    .video-wrapper { width:100%; aspect-ratio:16/9; border-radius:14px; overflow:hidden; background:#000; border:1px solid var(--border); margin-bottom:10px; }
+    .video-wrapper iframe, .video-wrapper video { width:100%; height:100%; border:none; display:block; }
+    .placeholder { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+    .ph-icon { width:64px; height:64px; border-radius:50%; background:rgba(224,52,52,0.1); border:1px solid rgba(224,52,52,0.2); display:flex; align-items:center; justify-content:center; }
+    .ph-icon svg { width:26px; height:26px; fill:var(--red); opacity:0.6; }
+    .ph-t { font-family:'Syne',sans-serif; font-size:15px; color:var(--muted); }
+    .ph-s { font-size:12px; color:var(--muted2); }
+    .vcontrols { display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+    .now-playing { flex:1; font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+    .now-playing strong { color:var(--text); font-weight:500; }
+    .pip-btn { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:6px 12px; font-size:12px; color:var(--muted); cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; display:flex; align-items:center; gap:5px; }
+    .pip-btn:hover { color:var(--text); border-color:var(--border2); }
+    .status { font-size:12px; color:var(--muted); min-height:16px; margin-bottom:4px; }
+    .status.err { color:var(--red); }
+    .status.ok { color:var(--green); }
+    .sec-title { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; margin-bottom:12px; }
+    .pl-list, .hist-list { display:flex; flex-direction:column; gap:6px; max-height:400px; overflow-y:auto; }
+    .pl-item, .hist-item { display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 12px; cursor:pointer; transition:all 0.15s; }
+    .pl-item:hover, .hist-item:hover { border-color:var(--border2); }
+    .pl-item.now { border-color:var(--red); background:var(--surface2); }
+    .pl-num { font-size:12px; color:var(--muted); min-width:20px; text-align:center; }
+    .pl-item.now .pl-num { color:var(--red); font-weight:700; }
+    .item-info { flex:1; min-width:0; }
+    .item-title { font-size:13px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .item-sub { font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+    .del-btn { background:none; border:none; color:var(--muted2); cursor:pointer; font-size:18px; padding:2px 6px; border-radius:4px; line-height:1; transition:color 0.15s; }
+    .del-btn:hover { color:var(--red); }
+    .hist-thumb { width:60px; height:34px; border-radius:5px; background:var(--surface3); flex-shrink:0; overflow:hidden; }
+    .hist-thumb img { width:100%; height:100%; object-fit:cover; }
+    .hist-thumb-ph { width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+    .hist-thumb-ph svg { width:14px; height:14px; fill:var(--muted2); }
+    .empty { text-align:center; padding:36px 20px; color:var(--muted); font-size:13px; }
+    .empty svg { width:36px; height:36px; fill:var(--muted2); display:block; margin:0 auto 10px; }
+    .pl-controls { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+    .page { display:none; }
+    .page.active { display:block; }
+    @keyframes fi { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    .fade { animation:fi 0.3s ease both; }
+    @media(max-width:600px){
+      nav{padding:12px 14px;} .tabs{padding:10px 14px 0;} .main{padding:14px 14px 48px;}
+      .row{flex-wrap:wrap;} .btn-red,.btn-ghost{flex:1;justify-content:center;}
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#"><div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>Video<em>Play</em></a>
+  <div class="nav-r">
+    <span class="badge">Ad Free</span>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">☀️ Light</button>
+  </div>
+</nav>
+
+<div class="tabs">
+  <button class="tab active" id="t-player" onclick="showTab('player',this)">▶ Player</button>
+  <button class="tab" id="t-playlist" onclick="showTab('playlist',this)">📋 Playlist <span id="plBadge"></span></button>
+  <button class="tab" id="t-history" onclick="showTab('history',this)">🕐 History</button>
+</div>
+
+<!-- PLAYER -->
+<div class="page active fade" id="page-player">
+  <div class="main">
+    <div class="card">
+      <div class="mode-row">
+        <button class="mode-btn active" id="mLink" onclick="setMode('link')">🔗 Link se</button>
+        <button class="mode-btn" id="mSearch" onclick="setMode('search')">🔍 Search karo</button>
+      </div>
+      <div id="linkMode">
+        <div class="row">
+          <input class="url-input" id="urlInput" type="text" placeholder="YouTube link ya direct .mp4 link yahan paste karo..." autocomplete="off" />
+          <button class="btn-red" onclick="loadVideo()"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Play</button>
+          <button class="btn-ghost" onclick="addToPlaylistFromInput()" title="Queue mein add karo">+ Queue</button>
+        </div>
+      </div>
+      <div id="searchMode" style="display:none">
+        <div class="row">
+          <input class="url-input" id="searchInput" type="text" placeholder="Video ka naam likho... (e.g. Arijit Singh latest song)" autocomplete="off" />
+          <button class="btn-red" onclick="searchYT()"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Search</button>
+        </div>
+        <div id="searchResults"></div>
+      </div>
+    </div>
+
+    <div class="video-wrapper" id="videoFrame">
+      <div class="placeholder">
+        <div class="ph-icon"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        <div class="ph-t">Koi video nahi chal rahi</div>
+        <div class="ph-s">Link paste karo ya search karo upar se</div>
+      </div>
+    </div>
+
+    <div class="vcontrols">
+      <div class="now-playing" id="nowPlaying">—</div>
+      <button class="pip-btn" id="pipBtn" onclick="togglePiP()" style="display:none">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19 7h-8v6h8V7zm2-4H3C2 3 1 4 1 5v14c0 1 1 2 2 2h18c1 0 2-1 2-2V5c0-1-1-2-2-2zm0 16H3V5h18v14z"/></svg>
+        Picture-in-Picture
+      </button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+</div>
+
+<!-- PLAYLIST -->
+<div class="page fade" id="page-playlist">
+  <div class="main">
+    <div class="sec-title">Playlist</div>
+    <div class="row" style="margin-bottom:12px">
+      <input class="url-input" id="plInput" placeholder="YouTube ya .mp4 link add karo..." autocomplete="off" />
+      <button class="btn-red" onclick="plAdd()">+ Add</button>
+    </div>
+    <div class="pl-list" id="plList"></div>
+    <div class="pl-controls" id="plControls" style="display:none">
+      <button class="btn-red" onclick="plPlayAll()"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Play All</button>
+      <button class="btn-ghost" onclick="plClear()">🗑 Clear All</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="page fade" id="page-history">
+  <div class="main">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div class="sec-title" style="margin:0">Watch History</div>
+      <button class="btn-ghost" style="padding:6px 14px;font-size:12px" onclick="clearHistory()">🗑 Clear All</button>
+    </div>
+    <div class="hist-list" id="histList"></div>
+  </div>
+</div>
+
+<script>
+let playlist = JSON.parse(localStorage.getItem('vp_pl') || '[]');
+let watchHistory = JSON.parse(localStorage.getItem('vp_hist') || '[]');
+let plIdx = -1;
+let mode = 'link';
+
+function showTab(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  el.classList.add('active');
+  if (name === 'playlist') renderPlaylist();
+  if (name === 'history') renderHistory();
+}
+
+function toggleTheme() {
+  const d = document.documentElement;
+  const dark = d.getAttribute('data-theme') === 'dark';
+  d.setAttribute('data-theme', dark ? 'light' : 'dark');
+  document.getElementById('themeBtn').textContent = dark ? '🌙 Dark' : '☀️ Light';
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('linkMode').style.display = m === 'link' ? 'block' : 'none';
+  document.getElementById('searchMode').style.display = m === 'search' ? 'block' : 'none';
+  document.getElementById('mLink').classList.toggle('active', m === 'link');
+  document.getElementById('mSearch').classList.toggle('active', m === 'search');
+}
+
+function getYTID(url) {
+  try {
+    const u = new URL(url);
+    if (u.hostname.includes('youtu.be')) return u.pathname.slice(1).split('?')[0];
+    if (u.hostname.includes('youtube.com')) {
+      if (u.pathname.includes('/shorts/')) return u.pathname.split('/shorts/')[1].split(/[/?]/)[0];
+      if (u.pathname.includes('/embed/')) return u.pathname.split('/embed/')[1].split(/[/?]/)[0];
+      return u.searchParams.get('v');
+    }
+  } catch(e) {}
+  return null;
+}
+
+function isDirect(url) { return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url); }
+
+function setStatus(msg, type) {
+  const s = document.getElementById('status');
+  s.textContent = msg;
+  s.className = 'status' + (type ? ' ' + type : '');
+}
+
+function goPlayer() {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-player').classList.add('active');
+  document.getElementById('t-player').classList.add('active');
+}
+
+function playYT(ytId, title) {
+  const frame = document.getElementById('videoFrame');
+  frame.innerHTML = `<iframe id="ytif" src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+  document.getElementById('nowPlaying').innerHTML = `<strong>${title || 'YouTube Video'}</strong>`;
+  document.getElementById('pipBtn').style.display = 'flex';
+  setStatus('Video chal rahi hai', 'ok');
+  addHist(ytId, title || ytId, null);
+}
+
+function loadVideo(url) {
+  url = url || document.getElementById('urlInput').value.trim();
+  if (!url) { setStatus('Pehle link daalo!', 'err'); return; }
+  goPlayer();
+  const ytId = getYTID(url);
+  if (ytId) { playYT(ytId, 'YouTube: ' + ytId); return; }
+  if (isDirect(url)) {
+    document.getElementById('videoFrame').innerHTML = `<video controls autoplay style="width:100%;height:100%;background:#000"><source src="${url}"><p style="color:#888;padding:1rem;text-align:center">Video load nahi hui.</p></video>`;
+    const t = url.split('/').pop().split('?')[0];
+    document.getElementById('nowPlaying').innerHTML = `<strong>${t}</strong>`;
+    document.getElementById('pipBtn').style.display = 'flex';
+    setStatus('Direct video play ho rahi hai', 'ok');
+    addHist(null, t, url);
+    return;
+  }
+  setStatus('YouTube ya .mp4 link chahiye!', 'err');
+}
+
+async function searchYT() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) return;
+  const rd = document.getElementById('searchResults');
+  rd.style.display = 'flex';
+  rd.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:8px">Searching...</div>';
+  setStatus('Search ho raha hai...', '');
+  try {
+    const res = await fetch(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`);
+    const text = await res.text();
+    const ms = [...text.matchAll(/"videoId":"([^"]{11})","thumbnail":.*?"title":\{"runs":\[\{"text":"([^"]+)"/g)];
+    const seen = new Set(); const vids = [];
+    for (const m of ms) { if (!seen.has(m[1]) && vids.length < 6) { seen.add(m[1]); vids.push({id:m[1],title:m[2]}); } }
+    if (!vids.length) throw new Error('no results');
+    rd.innerHTML = '';
+    vids.forEach(v => {
+      const d = document.createElement('div');
+      d.className = 'sr-item';
+      d.innerHTML = `<img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt=""/><div class="sr-title">${v.title}</div>`;
+      d.onclick = () => { playYT(v.id, v.title); rd.style.display = 'none'; goPlayer(); };
+      rd.appendChild(d);
+    });
+    setStatus('Results mil gaye', 'ok');
+  } catch(e) {
+    rd.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:8px">Search nahi hua. Direct YouTube link try karo.</div>';
+    setStatus('Search fail hua', 'err');
+  }
+}
+
+async function togglePiP() {
+  const vid = document.querySelector('#videoFrame video');
+  if (vid) {
+    try {
+      if (document.pictureInPictureElement) await document.exitPictureInPicture();
+      else await vid.requestPictureInPicture();
+    } catch(e) { setStatus('PiP allow nahi hai is browser mein', 'err'); }
+  } else {
+    setStatus('PiP sirf direct video files ke liye kaam karta hai. YouTube ke liye browser ka built-in PiP use karo.', '');
+  }
+}
+
+// HISTORY
+function addHist(ytId, title, directUrl) {
+  watchHistory = watchHistory.filter(h => !(h.ytId && h.ytId === ytId));
+  watchHistory.unshift({ ytId, title, directUrl, time: Date.now() });
+  if (watchHistory.length > 50) watchHistory = watchHistory.slice(0, 50);
+  localStorage.setItem('vp_hist', JSON.stringify(watchHistory));
+}
+
+function renderHistory() {
+  const c = document.getElementById('histList');
+  if (!watchHistory.length) { c.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 1 0 0 18A9 9 0 0 0 13 3zm0 16a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm.5-11H12v6l5.25 3.15.75-1.23-4.5-2.67V8z"/></svg>Koi history nahi hai abhi.</div>'; return; }
+  c.innerHTML = watchHistory.map((h, i) => {
+    const thumb = h.ytId
+      ? `<img src="https://i.ytimg.com/vi/${h.ytId}/mqdefault.jpg" alt=""/>`
+      : `<div class="hist-thumb-ph"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>`;
+    const t = new Date(h.time).toLocaleString('hi-IN', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    return `<div class="hist-item" onclick="playHist(${i})"><div class="hist-thumb">${thumb}</div><div class="item-info"><div class="item-title">${h.title}</div><div class="item-sub">${t}</div></div><button class="del-btn" onclick="event.stopPropagation();delHist(${i})">×</button></div>`;
+  }).join('');
+}
+
+function playHist(i) {
+  const h = watchHistory[i];
+  if (h.ytId) playYT(h.ytId, h.title);
+  else if (h.directUrl) loadVideo(h.directUrl);
+  goPlayer();
+}
+
+function delHist(i) { watchHistory.splice(i, 1); localStorage.setItem('vp_hist', JSON.stringify(watchHistory)); renderHistory(); }
+function clearHistory() { if (!confirm('Saari history delete karo?')) return; watchHistory = []; localStorage.setItem('vp_hist', '[]'); renderHistory(); }
+
+// PLAYLIST
+function addToPlaylistFromInput() {
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url) { setStatus('Pehle link daalo!', 'err'); return; }
+  const ytId = getYTID(url);
+  const title = ytId ? 'YouTube: ' + ytId : url.split('/').pop().split('?')[0];
+  playlist.push({ url, ytId, title });
+  localStorage.setItem('vp_pl', JSON.stringify(playlist));
+  updatePlBadge();
+  setStatus('Playlist mein add ho gaya!', 'ok');
+}
+
+function plAdd() {
+  const url = document.getElementById('plInput').value.trim();
+  if (!url) return;
+  const ytId = getYTID(url);
+  const title = ytId ? 'YouTube: ' + ytId : url.split('/').pop().split('?')[0];
+  playlist.push({ url, ytId, title });
+  localStorage.setItem('vp_pl', JSON.stringify(playlist));
+  document.getElementById('plInput').value = '';
+  updatePlBadge();
+  renderPlaylist();
+}
+
+function renderPlaylist() {
+  const c = document.getElementById('plList');
+  const ctrl = document.getElementById('plControls');
+  if (!playlist.length) { c.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24"><path d="M3 18h13v-2H3v2zm0-5h10v-2H3v2zm0-7v2h13V6H3zm18 9.59L17.42 12 21 8.41 19.59 7l-5 5 5 5L21 15.59z"/></svg>Playlist khaali hai.</div>'; ctrl.style.display = 'none'; return; }
+  ctrl.style.display = 'flex';
+  c.innerHTML = playlist.map((p, i) => `
+    <div class="pl-item ${i===plIdx?'now':''}" onclick="plPlay(${i})">
+      <div class="pl-num">${i===plIdx?'▶':i+1}</div>
+      <div class="item-info"><div class="item-title">${p.title}</div><div class="item-sub">${p.url}</div></div>
+      <button class="del-btn" onclick="event.stopPropagation();plDel(${i})">×</button>
+    </div>`).join('');
+}
+
+function plPlay(i) { plIdx = i; const p = playlist[i]; if (p.ytId) playYT(p.ytId, p.title); else loadVideo(p.url); goPlayer(); renderPlaylist(); }
+function plPlayAll() { if (playlist.length) plPlay(0); }
+function plDel(i) { playlist.splice(i, 1); if (plIdx >= i) plIdx--; localStorage.setItem('vp_pl', JSON.stringify(playlist)); updatePlBadge(); renderPlaylist(); }
+function plClear() { if (!confirm('Saari playlist clear karo?')) return; playlist = []; plIdx = -1; localStorage.setItem('vp_pl', '[]'); updatePlBadge(); renderPlaylist(); }
+function updatePlBadge() { const el = document.getElementById('plBadge'); el.textContent = playlist.length ? `(${playlist.length})` : ''; }
+
+document.getElementById('urlInput').addEventListener('keydown', e => { if (e.key === 'Enter') loadVideo(); });
+document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') searchYT(); });
+document.getElementById('plInput').addEventListener('keydown', e => { if (e.key === 'Enter') plAdd(); });
+
+updatePlBadge();
+</script>
+</body>
+</html>
